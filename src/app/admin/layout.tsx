@@ -101,23 +101,31 @@ function AdminContent({ children }: { children: React.ReactNode }) {
                   </span>
                 </button>
 
-                {settingsOpen && (
-                  <ul className="ml-8 mt-1 space-y-1">
-                    <li>
-                      <Link
-                        href="/admin/settings/email"
-                        className={clsx(
-                          "flex items-center gap-2 px-4 py-2 text-gray-600 rounded-md hover:bg-blue-50 hover:text-blue-600 transition",
-                          pathname === "/admin/settings/email" &&
-                            "bg-blue-100 text-blue-600 font-semibold"
-                        )}
-                      >
-                        <EnvelopeIcon className="h-4 w-4" />
-                        Email Settings
-                      </Link>
-                    </li>
-                  </ul>
-                )}
+               {settingsOpen && (
+  <ul className="ml-8 mt-1 space-y-1">
+    {[
+      { href: "/admin/settings", label: "Dashboard" },
+      { href: "/admin/settings/theme", label: "Theme & Appearance" },
+      { href: "/admin/settings/payment", label: "Payment Gateways" },
+      { href: "/admin/settings/site", label: "Localization & Site" },
+      { href: "/admin/settings/policies", label: "Policies" },
+      { href: "/admin/settings/supervisors", label: "Supervisors" },
+    ].map(({ href, label }) => (
+      <li key={href}>
+        <Link
+          href={href}
+          className={clsx(
+            "flex items-center gap-2 px-4 py-2 text-gray-600 rounded-md hover:bg-blue-50 hover:text-blue-600 transition",
+            pathname === href && "bg-blue-100 text-blue-600 font-semibold"
+          )}
+        >
+          {label}
+        </Link>
+      </li>
+    ))}
+  </ul>
+)}
+
               </li>
             </ul>
           </nav>

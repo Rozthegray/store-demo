@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { decrypt } from "@/lib/encrypt";
+import { decrypt } from "@/lib/encryption";
 import EmailSetting from "@/models/EmailSetting";
 import { connectToDatabase } from "@/lib/mongodb";
 

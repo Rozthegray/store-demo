@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import Product from "@/models/Product";
 import { getToken } from "next-auth/jwt";
-import Notification from "@/models/Notification";
+import Notification from "@/models/Notification"
 import { sendMail } from "@/services/mailService";
 
 const SECRET = process.env.NEXTAUTH_SECRET;

@@ -1,3 +1,4 @@
+// src/app/api/auth/[...nextauth]/route.ts
 import NextAuth, { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
@@ -19,23 +20,18 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Missing email or password");
         }
 
-        // 🔹 Find user by email
         const user = await User.findOne({ email: credentials.email });
         if (!user) throw new Error("No user found with this email");
 
-        // 🔹 Compare password
-        const isValid = await bcrypt.compare(
-          credentials.password,
-          user.passwordHash
-        );
+        const isValid = await bcrypt.compare(credentials.password, user.passwordHash);
         if (!isValid) throw new Error("Invalid password");
 
-        // ✅ Return only required info
         return {
           id: user._id.toString(),
           name: user.name,
           email: user.email,
           role: user.role || "user",
+          permissions: user.permissions || [],
         };
       },
     }),
@@ -43,33 +39,31 @@ export const authOptions: NextAuthOptions = {
 
   session: {
     strategy: "jwt",
-    maxAge: 7 * 24 * 60 * 60, // 7 days
   },
 
   callbacks: {
-    /** 🔹 Attach id + role to JWT */
     async jwt({ token, user }) {
       if (user) {
         token.id = (user as any).id;
         token.role = (user as any).role || "user";
+        token.permissions = (user as any).permissions || [];
       }
       return token;
     },
 
-    /** 🔹 Attach id + role to session */
     async session({ session, token }) {
       if (session.user) {
         (session.user as any).id = token.id;
-        (session.user as any).role = token.role || "user";
+        (session.user as any).role = token.role;
+        (session.user as any).permissions = token.permissions;
       }
       return session;
     },
   },
 
-  /** 🔹 Restrict login to admins only (for this admin panel setup) */
   pages: {
     signIn: "/auth/signin",
-    error: "/auth/error", // optional
+    error: "/auth/error",
   },
 
   secret: process.env.NEXTAUTH_SECRET,
